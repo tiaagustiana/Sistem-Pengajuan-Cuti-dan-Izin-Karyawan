@@ -44,7 +44,7 @@ class EmployeeController extends Controller
             ->when($request->filled('status'), fn ($q) => $q->where('is_active', $request->status === 'active'))
             ->orderBy('name')
             ->paginate(15)
-            ->withQueryString();
+            ->appends($request->query());
 
         return view('hrd.karyawan.index', [
             'employees'   => $employees,

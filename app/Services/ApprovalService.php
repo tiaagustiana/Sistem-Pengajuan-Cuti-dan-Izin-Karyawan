@@ -24,9 +24,34 @@ class ApprovalService
                 throw new DomainException('Pengajuan ini sudah diproses atau dibatalkan oleh karyawan.');
             }
 
-            $this->assertNotModified($request, $version); // <- baris baru
+            $this->assertNotModified($request, $version);
 
-            // ... sisanya tidak berubah (jenis, saldo, increment, update status)
+            $type = $request->leavetype;
+            $year = $request->start_date->year;
+            $balance = $this->lockBalance($request->user_id, $request->leave_type_id, $year);
+
+            if ($type->default_quota_days !== 0) {
+                if (! $balance) {
+                    throw new DomainException("Saldo {$type->name} tahun {$year} belum tersedia.");
+                }
+
+                if ($balance->remaining_days < $request->total_days) {
+                    throw new DomainException(
+                        "Sisa kuota {$type->name} tidak cukup (tersedia {$balance->remaining_days} hari)."
+                    );
+                }
+            }
+
+            if ($balance) {
+                $balance->update(['used_days' => $balance->used_days + $request->total_days]);
+            }
+
+            $request->update([
+                'status'        => 'approved',
+                'decided_by'    => $hrd->id,
+                'decided_at'    => now(),
+                'decision_note' => $note,
+            ]);
         });
     }
 
@@ -84,7 +109,7 @@ class ApprovalService
                 throw new DomainException('Pengajuan ini sudah diproses atau dibatalkan oleh karyawan.');
             }
 
-            $this->assertNotModified($request, $version); // <- baris baru
+            $this->assertNotModified($request, $version);
 
             $request->update([
                 'status'        => $status,

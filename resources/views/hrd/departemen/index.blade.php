@@ -14,7 +14,12 @@
             <div class="table-responsive">
                 <table class="table table-hover">
                     <thead>
-                        <tr><th>Nama</th><th>Deskripsi</th><th>Karyawan</th><th class="text-right">Aksi</th></tr>
+                        <tr>
+                            <th>Nama</th>
+                            <th>Deskripsi</th>
+                            <th>Karyawan</th>
+                            <th class="text-right">Aksi</th>
+                        </tr>
                     </thead>
                     <tbody>
                         @forelse ($departments as $department)

@@ -46,7 +46,7 @@ class LeaveBalanceController extends Controller
             ->orderBy('users.name')
             ->orderBy('leave_balances.leave_type_id')
             ->paginate(20)
-            ->withQueryString();
+            ->appends($request->query());
 
         return view('hrd.saldo.index', [
             'balances'    => $balances,
